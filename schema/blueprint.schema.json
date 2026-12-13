@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.org/blueprint-template/schema/blueprint.schema.json",
-  "title": "Portable Blueprint Record (template, draft 0.1.0)",
-  "description": "A person-owned, portable record of how someone thinks, learns, creates and aspires. Draft template. Not a validated psychological assessment. The $id is a placeholder and does not point to a live resource.",
+  "title": "Portable Blueprint Record (template, v1.0.0)",
+  "description": "A person-owned, portable record of how someone thinks, learns, creates and aspires. Version 1.0.0. Not a validated psychological assessment. The $id is a placeholder and does not point to a live resource.",
   "type": "object",
   "required": ["schema_version", "record", "owner", "consent", "capabilities", "aspirations"],
   "additionalProperties": false,

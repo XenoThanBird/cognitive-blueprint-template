@@ -1,6 +1,6 @@
 # Privacy design
 
-> Draft template. Describes the intended design, not a certified product or a security guarantee. Not a validated psychological assessment.
+> Version 1.0.0. Describes the intended design, not a certified product or a security guarantee. Not a validated psychological assessment.
 
 A Blueprint is useful because it is rich. That is also why it needs care. The holographic metaphor behind it says that fragments of a life hint at the whole person. Taken seriously (as a metaphor), that means a system that pieces you together from leftovers is surveillance with a nicer logo. So the design assumes the most sensitive thing about a Blueprint is how it is *assembled and shared*, not just what's in it.
 

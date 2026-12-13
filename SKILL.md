@@ -3,9 +3,9 @@ name: blueprint
 description: Load, respect, and (with permission) update a person's portable Blueprint, a person-owned record of how they think, learn, create and aspire. Use when the user shares or references their Blueprint, asks for help grounded in it, or asks to update it.
 ---
 
-# Blueprint skill (draft template)
+# Cognitive Blueprint skill
 
-> Draft template. Not a validated psychological assessment. The record describes a person as they choose to present themselves; it does not diagnose, rank or predict them.
+> Version 1.0.0. Not a validated psychological assessment. The record describes a person as they choose to present themselves; it does not diagnose, rank or predict them.
 
 ## Core rules
 

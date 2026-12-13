@@ -27,7 +27,7 @@ This template turns that idea into three practical pieces:
 
 ## How to use it
 
-New here? The [setup guide](docs/setup-flow.html) walks through the whole flow step by step ([preview image](docs/setup-flow-preview.png)). There's also a Cognitive Blueprint page on [matthanbird.com](https://matthanbird.com).
+New here? The [setup guide](docs/setup-flow.html) walks through the whole flow step by step. There's also a Cognitive Blueprint page on [matthanbird.com](https://matthanbird.com).
 
 ### As an AI skill / plugin
 1. Copy `SKILL.md` into whatever instruction mechanism your AI tool supports (a skill folder, custom instructions, a system prompt, or a project file). It's written to be tool-agnostic.
@@ -103,7 +103,6 @@ COMMERCIAL.md                               commercial licensing
 schema/blueprint.schema.json
 docs/
   setup-flow.html                           setup guide
-  setup-flow-preview.png                    screenshot of the setup guide
 examples/
   persona-a-maya-okonkwo-reyes.json / .md    (fictional)
   persona-b-theo-lindqvist.json / .yaml      (fictional)
