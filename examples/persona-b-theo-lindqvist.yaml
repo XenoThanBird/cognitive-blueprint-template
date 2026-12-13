@@ -1,0 +1,28 @@
+# Blueprint rendering: Theo Lindqvist -- FICTIONAL PERSONA
+# Invented for illustration. Rendered from persona-b-theo-lindqvist.json.
+# Not a validated psychological assessment.
+owner: Theo Lindqvist (fictional)
+record: { revision: 1, updated: 2026-08-15 }
+consent:
+  default: none
+  active_grants:
+    - audience: single coding-mentor AI session
+      purpose: suggest next learning projects
+      access: read
+      expires: 2026-11-15
+ai_rules:
+  role: witness
+  writes: read_only      # the AI may not change this record at all
+  never_infer: [health, finances, relationships]
+capabilities:
+  - name: Writing small command-line utilities
+    status: demonstrated
+    level: developing
+    evidence: Photo-sorting tool he uses weekly
+  - name: Estimating material needs for building projects
+    status: self_reported   # no evidence attached yet; do not treat as demonstrated
+aspirations:
+  - statement: Build a simple inventory tracker for a woodshop
+    kind: aspiration         # a wish, not a promise
+commitments: []
+ecological_context: not included   # the owner chose to leave this out

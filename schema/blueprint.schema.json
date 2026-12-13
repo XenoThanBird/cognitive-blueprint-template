@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/blueprint-template/schema/blueprint.schema.json",
+  "title": "Portable Blueprint Record (template, draft 0.1.0)",
+  "description": "A person-owned, portable record of how someone thinks, learns, creates and aspires. Draft template. Not a validated psychological assessment. The $id is a placeholder and does not point to a live resource.",
+  "type": "object",
+  "required": ["schema_version", "record", "owner", "consent", "capabilities", "aspirations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "description": "Version of this schema the record follows (semantic versioning).",
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "record": {
+      "description": "Versioning for this particular person's record.",
+      "type": "object",
+      "required": ["id", "revision", "updated_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "description": "Opaque identifier chosen by the owner. Not a government or account ID." },
+        "revision": { "type": "integer", "minimum": 1, "description": "Increments on every approved change." },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "changelog": {
+          "type": "array",
+          "description": "Short human-readable notes about approved revisions.",
+          "items": {
+            "type": "object",
+            "required": ["revision", "at", "summary"],
+            "additionalProperties": false,
+            "properties": {
+              "revision": { "type": "integer", "minimum": 1 },
+              "at": { "type": "string", "format": "date-time" },
+              "summary": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "owner": {
+      "description": "The person the record describes. A pseudonym is fine.",
+      "type": "object",
+      "required": ["display_name"],
+      "additionalProperties": false,
+      "properties": {
+        "display_name": { "type": "string" },
+        "pronouns": { "type": "string" },
+        "storage_note": { "type": "string", "description": "Where the owner keeps the canonical copy (for example, a local encrypted folder)." }
+      }
+    },
+    "consent": {
+      "description": "What the owner has allowed, to whom, for what, and until when. Absence of a grant means no access.",
+      "type": "object",
+      "required": ["default_scope", "grants"],
+      "additionalProperties": false,
+      "properties": {
+        "default_scope": {
+          "const": "none",
+          "description": "Nothing is shared unless a grant says so."
+        },
+        "grants": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/consent_grant" }
+        }
+      }
+    },
+    "identity_context": {
+      "description": "Self-described context. Everything here is the owner's own words unless marked otherwise.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "mission": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "constraints": { "type": "array", "items": { "type": "string" }, "description": "Practical limits the owner wants respected (time, energy, access)." }
+      }
+    },
+    "capabilities": {
+      "description": "What the person can do, with evidence kept separate from interpretation.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/capability" }
+    },
+    "working_style": {
+      "description": "How the person tends to think, learn, create and decide. Optional, always owner-reviewed. Avoid diagnostic labels.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/style_trait" }
+    },
+    "aspirations": {
+      "description": "What the person wants. Aspirations are wishes. Commitments are promises with a review date. They are never interchangeable.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/aspiration" }
+    },
+    "collaboration_protocol": {
+      "description": "How the owner wants AI systems to behave when using this record.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ai_role": { "const": "witness", "description": "The AI observes and reflects. It does not judge, rank, or decide." },
+        "write_policy": { "enum": ["ask_every_time", "ask_per_session", "read_only"], "default": "ask_every_time" },
+        "do_not_infer": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Topics the AI must never infer, even from authorized data (for example: health, finances, beliefs)."
+        },
+        "communication_preferences": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ecological_context": {
+      "description": "OPTIONAL and person-controlled. A map of the person inside their relationships, loosely following Bronfenbrenner's layers. Omit entirely if the owner prefers. Never filled in by inference from third-party data.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "included_by_owner": { "const": true },
+        "microsystem": { "$ref": "#/$defs/context_layer", "description": "Close, direct settings: home, team, classroom, close friends." },
+        "mesosystem": { "$ref": "#/$defs/context_layer", "description": "How those settings interact with each other." },
+        "exosystem": { "$ref": "#/$defs/context_layer", "description": "Settings that affect the person without including them directly." },
+        "macrosystem": { "$ref": "#/$defs/context_layer", "description": "Broader culture, norms, and economy." },
+        "chronosystem": { "$ref": "#/$defs/context_layer", "description": "Change over time: life transitions, eras, seasons." }
+      },
+      "required": ["included_by_owner"]
+    },
+    "review": {
+      "description": "How and when the owner revisits this record.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cadence": { "enum": ["monthly", "quarterly", "twice_yearly", "yearly", "on_demand"] },
+        "last_reviewed": { "type": "string", "format": "date" },
+        "next_review": { "type": "string", "format": "date" },
+        "prompts": { "type": "array", "items": { "type": "string" }, "description": "Questions the owner wants asked at review time." }
+      }
+    },
+    "audit_log": {
+      "description": "Append-only history of reads and writes by people or AI systems, kept with the record.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/audit_entry" }
+    }
+  },
+  "$defs": {
+    "iso_datetime": { "type": "string", "format": "date-time" },
+
+    "provenance": {
+      "description": "Where a claim came from. Every capability, trait and aspiration carries one.",
+      "type": "object",
+      "required": ["source_type", "recorded_at"],
+      "additionalProperties": false,
+      "properties": {
+        "source_type": {
+          "enum": ["self_report", "artifact", "ai_observation", "third_party", "formal_assessment"],
+          "description": "self_report: the owner said it. artifact: something the owner made or did. ai_observation: an AI noticed a pattern. third_party: someone else said it. formal_assessment: a named instrument or evaluation."
+        },
+        "source_ref": { "type": "string", "description": "Pointer to the evidence (file name, link, session note). Keep it non-sensitive." },
+        "recorded_at": { "$ref": "#/$defs/iso_datetime" },
+        "recorded_by": { "type": "string", "description": "'owner', a person's role, or the name/version of the AI system that proposed it." },
+        "approved_by_owner": { "type": "boolean", "description": "True once the owner has reviewed and accepted the entry." }
+      }
+    },
+
+    "consent_grant": {
+      "type": "object",
+      "required": ["id", "audience", "purpose", "scope", "granted_at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "audience": { "type": "string", "description": "Who may use the data (a named AI session, an application, a person, a program)." },
+        "purpose": { "type": "string", "description": "What it may be used for. Use outside this purpose is not covered." },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Top-level sections or entry IDs covered, for example 'capabilities', 'aspirations', or 'capabilities:cap-001'."
+        },
+        "access": { "enum": ["read", "read_propose", "read_write"], "default": "read" },
+        "granted_at": { "$ref": "#/$defs/iso_datetime" },
+        "expires_at": { "$ref": "#/$defs/iso_datetime" },
+        "revoked_at": { "$ref": "#/$defs/iso_datetime", "description": "If set, the grant is void from this moment." }
+      }
+    },
+
+    "capability": {
+      "type": "object",
+      "required": ["id", "name", "status", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "domain": { "type": "string" },
+        "status": {
+          "enum": ["demonstrated", "inferred", "self_reported"],
+          "description": "demonstrated: backed by evidence of the person doing it. inferred: a hypothesis from patterns. self_reported: the person says so, no evidence attached yet."
+        },
+        "level": { "enum": ["emerging", "developing", "proficient", "advanced"], "description": "Rough, owner-agreed scale. Not a score." },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["description"],
+            "additionalProperties": false,
+            "properties": {
+              "description": { "type": "string" },
+              "date": { "type": "string", "format": "date" },
+              "ref": { "type": "string" }
+            }
+          }
+        },
+        "inference": {
+          "type": "object",
+          "description": "Required when status is 'inferred'. Keeps the guess visibly separate from the facts.",
+          "required": ["basis", "confidence"],
+          "additionalProperties": false,
+          "properties": {
+            "basis": { "type": "string", "description": "What authorized data the guess rests on." },
+            "confidence": { "enum": ["low", "medium", "high"] },
+            "how_to_confirm": { "type": "string", "description": "A question or task that would turn this into 'demonstrated' or discard it." }
+          }
+        },
+        "visibility": { "type": "string", "description": "Optional consent grant ID that governs sharing of this entry." },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "last_reviewed": { "type": "string", "format": "date" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "inferred" } }, "required": ["status"] },
+          "then": { "required": ["inference"] }
+        },
+        {
+          "if": { "properties": { "status": { "const": "demonstrated" } }, "required": ["status"] },
+          "then": { "required": ["evidence"], "properties": { "evidence": { "minItems": 1 } } }
+        }
+      ]
+    },
+
+    "style_trait": {
+      "type": "object",
+      "required": ["id", "dimension", "description", "status", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "dimension": { "enum": ["learning", "creating", "deciding", "collaborating", "coping", "other"] },
+        "description": { "type": "string" },
+        "status": { "enum": ["demonstrated", "inferred", "self_reported"] },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+
+    "aspiration": {
+      "type": "object",
+      "required": ["id", "statement", "kind", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "statement": { "type": "string" },
+        "kind": {
+          "enum": ["aspiration", "commitment"],
+          "description": "aspiration: something wanted, no obligation. commitment: something the owner has promised themselves or others, with a review date."
+        },
+        "horizon": { "enum": ["now", "this_year", "few_years", "lifetime"] },
+        "status": { "enum": ["active", "paused", "done", "dropped"], "default": "active" },
+        "commitment": {
+          "type": "object",
+          "description": "Required when kind is 'commitment'.",
+          "required": ["review_date"],
+          "additionalProperties": false,
+          "properties": {
+            "made_to": { "type": "string", "description": "Self, a team, a class. Roles, not names, are preferred." },
+            "review_date": { "type": "string", "format": "date" },
+            "success_looks_like": { "type": "string" }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "commitment" } }, "required": ["kind"] },
+          "then": { "required": ["commitment"] }
+        }
+      ]
+    },
+
+    "context_layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["description", "provenance"],
+            "additionalProperties": false,
+            "properties": {
+              "description": { "type": "string", "description": "Describe settings and roles, not other people's private details." },
+              "influence": { "enum": ["supports", "constrains", "mixed", "unknown"] },
+              "provenance": { "$ref": "#/$defs/provenance" }
+            }
+          }
+        }
+      }
+    },
+
+    "audit_entry": {
+      "type": "object",
+      "required": ["at", "actor", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/iso_datetime" },
+        "actor": { "type": "string", "description": "Who or what acted (owner, a named AI session, an application)." },
+        "action": { "enum": ["read", "propose_change", "write_approved", "write_rejected", "grant_created", "grant_revoked", "export", "delete"] },
+        "targets": { "type": "array", "items": { "type": "string" }, "description": "Sections or entry IDs touched." },
+        "consent_ref": { "type": "string", "description": "Grant ID that authorized this action, if any." },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

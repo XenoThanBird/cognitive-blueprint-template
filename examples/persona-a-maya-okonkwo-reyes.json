@@ -1,0 +1,267 @@
+{
+  "schema_version": "0.1.0",
+  "record": {
+    "id": "fictional-persona-a",
+    "revision": 3,
+    "created_at": "2026-01-10T09:00:00-05:00",
+    "updated_at": "2026-09-02T18:30:00-04:00",
+    "changelog": [
+      {
+        "revision": 1,
+        "at": "2026-01-10T09:00:00-05:00",
+        "summary": "Initial record from a first conversation."
+      },
+      {
+        "revision": 2,
+        "at": "2026-04-14T20:10:00-04:00",
+        "summary": "Added two demonstrated capabilities from shared project files."
+      },
+      {
+        "revision": 3,
+        "at": "2026-09-02T18:30:00-04:00",
+        "summary": "Owner reclassified one aspiration as a commitment."
+      }
+    ]
+  },
+  "owner": {
+    "display_name": "Maya Okonkwo-Reyes (FICTIONAL)",
+    "storage_note": "Local encrypted folder on the owner's laptop."
+  },
+  "consent": {
+    "default_scope": "none",
+    "grants": [
+      {
+        "id": "grant-001",
+        "audience": "Any AI writing tutor session the owner starts",
+        "purpose": "Tailor feedback on the owner's writing practice",
+        "scope": [
+          "capabilities",
+          "working_style",
+          "aspirations"
+        ],
+        "access": "read_propose",
+        "granted_at": "2026-01-10T09:05:00-05:00"
+      },
+      {
+        "id": "grant-002",
+        "audience": "Community arts fellowship selection panel",
+        "purpose": "One-time review for a fellowship application",
+        "scope": [
+          "capabilities:cap-001",
+          "capabilities:cap-002"
+        ],
+        "access": "read",
+        "granted_at": "2026-06-01T12:00:00-04:00",
+        "expires_at": "2026-07-01T12:00:00-04:00",
+        "revoked_at": "2026-06-20T08:00:00-04:00"
+      }
+    ]
+  },
+  "identity_context": {
+    "roles": [
+      "community-college student",
+      "part-time bookshop worker",
+      "zine maker"
+    ],
+    "mission": "Make small, honest publications that help neighbors feel less alone.",
+    "values": [
+      "curiosity",
+      "craft",
+      "generosity"
+    ],
+    "constraints": [
+      "Evenings only on weekdays",
+      "Prefers short sessions"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "cap-001",
+      "name": "Editing and sequencing short-form writing",
+      "domain": "writing",
+      "status": "demonstrated",
+      "level": "proficient",
+      "evidence": [
+        {
+          "description": "Edited and laid out three issues of a self-published zine",
+          "date": "2026-03-01",
+          "ref": "zine-issues-1-3.pdf"
+        }
+      ],
+      "provenance": {
+        "source_type": "artifact",
+        "source_ref": "zine-issues-1-3.pdf",
+        "recorded_at": "2026-04-14T20:10:00-04:00",
+        "recorded_by": "owner",
+        "approved_by_owner": true
+      },
+      "last_reviewed": "2026-09-02"
+    },
+    {
+      "id": "cap-002",
+      "name": "Organizing volunteers for small events",
+      "domain": "community",
+      "status": "demonstrated",
+      "level": "developing",
+      "evidence": [
+        {
+          "description": "Ran two neighborhood zine swaps with about 20 attendees each",
+          "date": "2026-05-10"
+        }
+      ],
+      "provenance": {
+        "source_type": "self_report",
+        "recorded_at": "2026-04-14T20:12:00-04:00",
+        "recorded_by": "owner",
+        "approved_by_owner": true
+      }
+    },
+    {
+      "id": "cap-003",
+      "name": "May enjoy structured research and archival work",
+      "domain": "research",
+      "status": "inferred",
+      "inference": {
+        "basis": "In three shared sessions, the owner repeatedly returned to library archive material without being prompted.",
+        "confidence": "low",
+        "how_to_confirm": "Offer a small archive-based project and ask whether it was energizing or draining."
+      },
+      "provenance": {
+        "source_type": "ai_observation",
+        "recorded_at": "2026-09-02T18:20:00-04:00",
+        "recorded_by": "AI writing tutor session (generic)",
+        "approved_by_owner": true
+      }
+    }
+  ],
+  "working_style": [
+    {
+      "id": "style-001",
+      "dimension": "creating",
+      "description": "Drafts fast and messy, then edits in a separate pass.",
+      "status": "self_reported",
+      "provenance": {
+        "source_type": "self_report",
+        "recorded_at": "2026-01-10T09:20:00-05:00",
+        "recorded_by": "owner",
+        "approved_by_owner": true
+      }
+    }
+  ],
+  "aspirations": [
+    {
+      "id": "asp-001",
+      "statement": "Someday run a small independent press.",
+      "kind": "aspiration",
+      "horizon": "lifetime",
+      "status": "active",
+      "provenance": {
+        "source_type": "self_report",
+        "recorded_at": "2026-01-10T09:25:00-05:00",
+        "recorded_by": "owner",
+        "approved_by_owner": true
+      }
+    },
+    {
+      "id": "asp-002",
+      "statement": "Publish a fourth zine issue by the end of the year.",
+      "kind": "commitment",
+      "horizon": "this_year",
+      "status": "active",
+      "commitment": {
+        "made_to": "self and a small reader group",
+        "review_date": "2026-12-01",
+        "success_looks_like": "Issue is printed and shared."
+      },
+      "provenance": {
+        "source_type": "self_report",
+        "recorded_at": "2026-09-02T18:28:00-04:00",
+        "recorded_by": "owner",
+        "approved_by_owner": true
+      }
+    }
+  ],
+  "collaboration_protocol": {
+    "ai_role": "witness",
+    "write_policy": "ask_every_time",
+    "do_not_infer": [
+      "health",
+      "finances",
+      "family circumstances",
+      "beliefs"
+    ],
+    "communication_preferences": [
+      "Plain language",
+      "One suggestion at a time"
+    ]
+  },
+  "ecological_context": {
+    "included_by_owner": true,
+    "microsystem": {
+      "entries": [
+        {
+          "description": "A small zine-making group that meets monthly",
+          "influence": "supports",
+          "provenance": {
+            "source_type": "self_report",
+            "recorded_at": "2026-04-14T20:15:00-04:00",
+            "recorded_by": "owner",
+            "approved_by_owner": true
+          }
+        }
+      ]
+    },
+    "chronosystem": {
+      "entries": [
+        {
+          "description": "Returned to school after several years working; time is tight but motivation is high",
+          "influence": "mixed",
+          "provenance": {
+            "source_type": "self_report",
+            "recorded_at": "2026-04-14T20:16:00-04:00",
+            "recorded_by": "owner",
+            "approved_by_owner": true
+          }
+        }
+      ]
+    }
+  },
+  "review": {
+    "cadence": "quarterly",
+    "last_reviewed": "2026-09-02",
+    "next_review": "2026-12-01",
+    "prompts": [
+      "What did I make that nobody asked for?",
+      "What did I stop caring about?"
+    ]
+  },
+  "audit_log": [
+    {
+      "at": "2026-06-20T08:00:00-04:00",
+      "actor": "owner",
+      "action": "grant_revoked",
+      "targets": [
+        "grant-002"
+      ]
+    },
+    {
+      "at": "2026-09-02T18:20:00-04:00",
+      "actor": "AI writing tutor session (generic)",
+      "action": "propose_change",
+      "targets": [
+        "capabilities:cap-003"
+      ],
+      "consent_ref": "grant-001"
+    },
+    {
+      "at": "2026-09-02T18:25:00-04:00",
+      "actor": "owner",
+      "action": "write_approved",
+      "targets": [
+        "capabilities:cap-003"
+      ],
+      "consent_ref": "grant-001",
+      "note": "Accepted as a low-confidence inference."
+    }
+  ]
+}

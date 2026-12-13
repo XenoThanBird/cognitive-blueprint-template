@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#05060f">
+<title>Blueprint setup flow</title>
+<meta name="description" content="A user guide for setting up a personal Blueprint record and connecting it to several AI agents and models. A top-to-bottom flow chart in four phases shows building the record, connecting each tool, working in a session, and keeping the record current, followed by numbered step notes with field names, a validation command and a sample consent grant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Starship console meets field manual. Dark by default; light theme for print and the toggle. */
+:root {
+  --bg: #05060f;
+  --bg2: #0a0d22;
+  --panel: rgba(255,255,255,.045);
+  --panel-solid: #0c1028;
+  --node: #0d1230;
+  --ink: #eaf0ff;
+  --muted: #aab5d8;
+  --line: rgba(160,175,255,.22);
+  --edge: #8f9bd6;
+  --code: #070a1c;
+  --p1: #5ee0ff; --p2: #a78bfa; --p3: #ff7ad9; --p4: #7dffb2;
+  --on-c: #05060f;
+  --amber: #ffb561;
+  --irid: linear-gradient(100deg, #5ee0ff 0%, #a78bfa 38%, #ff7ad9 70%, #ffb561 100%);
+  --glow: .35;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f5f6fb; --bg2: #eceff9; --panel: #ffffff; --panel-solid: #ffffff; --node: #ffffff;
+  --ink: #14172e; --muted: #474f73; --line: rgba(40,50,120,.2); --edge: #5a6595; --code: #eef1fa;
+  --p1: #0a6f93; --p2: #5b3fd0; --p3: #a81d83; --p4: #0f7a49;
+  --on-c: #ffffff; --amber: #a84a06;
+  --irid: linear-gradient(100deg, #0a6f93 0%, #5b3fd0 45%, #a81d83 100%);
+  --glow: 0;
+  color-scheme: light;
+}
+@media print {
+  :root, :root[data-theme="dark"] {
+    --bg: #ffffff; --bg2: #ffffff; --panel: #ffffff; --panel-solid: #ffffff; --node: #ffffff;
+    --ink: #14172e; --muted: #474f73; --line: rgba(40,50,120,.3); --edge: #5a6595; --code: #eef1fa;
+    --p1: #0a6f93; --p2: #5b3fd0; --p3: #a81d83; --p4: #0f7a49;
+    --on-c: #ffffff; --amber: #a84a06;
+    --irid: linear-gradient(100deg, #0a6f93 0%, #5b3fd0 45%, #a81d83 100%);
+    --glow: 0;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  position: relative; margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { /* starfield + faint grid */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(1200px 700px at 85% 0px, rgba(167,139,250,.20), transparent 60%),
+    radial-gradient(900px 600px at 0% 500px, rgba(94,224,255,.13), transparent 60%),
+    radial-gradient(900px 700px at 80% 700px, rgba(255,122,217,.10), transparent 60%),
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 72%, #cfe 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 58% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 79% 61%, #fde 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 91%, #fff 50%, transparent 51%),
+    var(--bg);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat, no-repeat;
+  background-position: 0 0, 0 0, 0 1500px, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: 100% 1400px, 100% 1400px, 100% 1400px, 420px 420px, 530px 530px, 610px 610px, 470px 470px, 380px 380px, 560px 560px, auto;
+}
+:root[data-theme="light"] body::before { background: radial-gradient(900px 500px at 90% -10%, rgba(91,63,208,.10), transparent 60%), radial-gradient(800px 500px at -10% 10%, rgba(10,111,147,.10), transparent 60%), var(--bg); }
+a { color: inherit; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; z-index: 50; }
+.skip:focus { top: 10px; }
+:focus-visible { outline: 2px solid var(--p1); outline-offset: 3px; border-radius: 4px; }
+:root[data-theme="light"] :focus-visible { outline-color: var(--p2); }
+
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+/* Top bar */
+.top {
+  position: sticky; top: 0; z-index: 20;
+  backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 18px; min-height: 54px; }
+.brand { font-family: var(--font-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+.brand i { width: 14px; height: 14px; border-radius: 50%; background: var(--irid); box-shadow: 0 0 14px rgba(167,139,250,.7); display: inline-block; }
+.nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { text-decoration: none; font-size: 13px; color: var(--muted); padding: 6px 11px; border-radius: 999px; white-space: nowrap; transition: color .2s, background .2s; }
+.nav a:hover { color: var(--ink); background: var(--panel); }
+.toggle { font: inherit; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.toggle:hover { color: var(--ink); border-color: var(--p2); }
+
+/* Hero */
+.hero { position: relative; overflow: clip; padding: clamp(40px, 8vw, 96px) 0 clamp(28px, 5vw, 56px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 32px; align-items: center; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--p1); margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 6.2vw, 74px); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 22px; text-wrap: balance; font-variation-settings: "opsz" 144; }
+h1 em { font-style: italic; font-weight: 600; color: var(--p2); background: var(--irid); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-size: 200% 100%; }
+.lede { font-size: clamp(16px, 1.9vw, 19px); color: var(--ink); max-width: 56ch; margin: 0 0 22px; opacity: .92; }
+.motto { display: inline-block; font-family: var(--font-display); font-style: italic; font-size: clamp(18px, 2.3vw, 24px); margin: 0 0 30px; padding: 10px 0 10px 18px; border-left: 2px solid; border-image: var(--irid) 1; }
+.stats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.stats li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; min-width: 104px; }
+.stats b { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 600; line-height: 1.1; background: var(--irid); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.stats span { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+.orbit { position: relative; width: 100%; max-width: 520px; margin-inline: auto; aspect-ratio: 1; }
+.orbit::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: conic-gradient(from 0deg, #5ee0ff, #a78bfa, #ff7ad9, #ffb561, #7dffb2, #5ee0ff); filter: blur(46px); opacity: .35; animation: spin 40s linear infinite; }
+:root[data-theme="light"] .orbit::before { opacity: .22; }
+.orbit svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+.o-ring { fill: none; stroke-width: 1.4; }
+.o-r1 { stroke: var(--p1); } .o-r2 { stroke: var(--p2); } .o-r3 { stroke: var(--p3); } .o-r4 { stroke: var(--p4); }
+.o-dash { stroke-dasharray: 2 9; stroke-width: 2.2; stroke-linecap: round; opacity: .9; transform-origin: 260px 260px; }
+.o-lbl { font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.o-core-t { font-family: var(--font-display); font-style: italic; font-size: 15px; fill: #05060f; font-weight: 600; }
+.o-dot { transform-origin: 260px 260px; }
+
+/* Section chrome */
+section { position: relative; }
+.sec { padding: clamp(36px, 6vw, 72px) 0 0; }
+.kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--p2); margin: 0 0 10px; }
+:root[data-theme="light"] .kicker { color: var(--p2); }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing: -.015em; margin: 0 0 14px; text-wrap: balance; }
+.sec-lede { color: var(--muted); max-width: 62ch; margin: 0 0 26px; }
+
+/* Principles */
+.pr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-top: 8px; }
+.card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 24px; overflow: hidden; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--irid); opacity: .75; }
+.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--p2) 60%, transparent); box-shadow: 0 18px 50px -20px rgba(167,139,250,.5); }
+.pr h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 0 0 6px; }
+.pr p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* Chart */
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend svg { width: 30px; height: 18px; flex: none; }
+.legend .lg-node { fill: var(--node); stroke: var(--p1); stroke-width: 1.5; }
+.legend .lg-dec { fill: var(--node); stroke: var(--p2); stroke-width: 1.5; }
+.legend .lg-con { fill: color-mix(in srgb, var(--amber) 16%, var(--node)); stroke: var(--amber); stroke-width: 2; }
+.legend .lg-loop { stroke: var(--edge); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+.chartbox { position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--panel-solid) 88%, transparent), color-mix(in srgb, var(--bg2) 92%, transparent)); border: 1px solid var(--line); border-radius: 22px; padding: 14px; overflow-x: auto; box-shadow: 0 30px 80px -40px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.02); }
+:root[data-theme="light"] .chartbox { box-shadow: 0 20px 60px -40px rgba(20,23,46,.4); }
+.chartbox svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--edge); font-family: var(--font-body); }
+.swipe { display: none; font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+figcaption { margin-top: 14px; max-width: 72ch; font-size: 14px; color: var(--muted); }
+figure { margin: 0; }
+
+.ph1 { --c: var(--p1); } .ph2 { --c: var(--p2); } .ph3 { --c: var(--p3); } .ph4 { --c: var(--p4); }
+.band { fill: color-mix(in srgb, var(--c) 6%, transparent); stroke: color-mix(in srgb, var(--c) 38%, transparent); stroke-width: 1; }
+.ring { fill: none; stroke: var(--c); stroke-width: 1.2; opacity: .22; }
+.ring.on { opacity: .85; stroke-width: 2; filter: drop-shadow(0 0 5px var(--c)); }
+.ringdot { fill: var(--c); }
+.ph-e { fill: var(--c); font-size: 10px; font-family: var(--font-mono); letter-spacing: .09em; }
+.ph-t { fill: var(--ink); font-size: 19px; font-family: var(--font-display); font-weight: 600; }
+.node { fill: var(--node); stroke: color-mix(in srgb, var(--c) 75%, transparent); stroke-width: 1.4; transition: stroke .2s, filter .2s, fill .2s; filter: drop-shadow(0 0 calc(var(--glow) * 12px) color-mix(in srgb, var(--c) 40%, transparent)); }
+.node.dec { stroke-dasharray: none; fill: color-mix(in srgb, var(--c) 8%, var(--node)); }
+.node.consent { stroke: var(--amber); stroke-width: 2.2; fill: color-mix(in srgb, var(--amber) 11%, var(--node)); filter: drop-shadow(0 0 calc(var(--glow) * 14px) color-mix(in srgb, var(--amber) 45%, transparent)); }
+.sn { cursor: pointer; text-decoration: none; }
+.sn:hover .node, .sn:focus-visible .node { stroke: var(--c); stroke-width: 2.2; filter: drop-shadow(0 0 12px var(--c)); }
+.sn:focus-visible { outline: none; }
+.badge { fill: var(--c); }
+.badge-t { fill: var(--on-c); font-size: 12px; font-weight: 600; }
+.t { fill: var(--ink); font-size: 13.5px; font-weight: 600; }
+.s { fill: var(--muted); font-size: 11.5px; }
+.d { fill: var(--ink); font-size: 12.5px; font-weight: 500; }
+.lbl, .lbl-c { font-size: 11px; font-family: var(--font-mono); paint-order: stroke; stroke: var(--bg2); stroke-width: 4px; stroke-linejoin: round; }
+.lbl { fill: var(--muted); }
+.lbl-c { fill: var(--amber); }
+.edge { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.edge.loop { stroke-dasharray: 6 5; }
+.end { fill: url(#irid); filter: drop-shadow(0 0 calc(var(--glow) * 22px) rgba(167,139,250,.7)); }
+.end-t { fill: #05060f; font-size: 14px; font-weight: 600; }
+
+/* Notes */
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 18px; }
+.phase { --c: var(--p1); position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 26px 26px 28px; min-width: 0; scroll-margin-top: 70px; overflow: hidden; transition: border-color .3s, box-shadow .3s; }
+.phase:nth-child(2) { --c: var(--p2); } .phase:nth-child(3) { --c: var(--p3); } .phase:nth-child(4) { --c: var(--p4); }
+.phase::before { content: ""; position: absolute; width: 360px; height: 360px; right: -140px; top: -170px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 65%); pointer-events: none; }
+.phase:hover { border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 24px 70px -34px var(--c); }
+.ph-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; position: relative; }
+.ph-head svg { width: 54px; height: 54px; flex: none; }
+.ph-head .ring { opacity: .3; } .ph-head .ring.on { opacity: 1; }
+.ph-head p { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
+.ph-head h3 { font-family: var(--font-display); font-weight: 600; font-size: 25px; line-height: 1.15; margin: 2px 0 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; position: relative; }
+.steps::before { content: ""; position: absolute; left: 14px; top: 10px; bottom: 10px; width: 1px; background: linear-gradient(var(--c), transparent); opacity: .4; }
+.steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; align-items: start; scroll-margin-top: 80px; position: relative; }
+.num { width: 30px; height: 30px; border-radius: 50%; background: var(--c); color: var(--on-c); font-weight: 600; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 16%, transparent), 0 0 calc(var(--glow) * 24px) var(--c); }
+.chk { width: 30px; height: 30px; display: grid; place-items: center; }
+.chk::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--c); background: var(--bg); transform: rotate(45deg); }
+.chk.c::before { border-color: var(--amber); box-shadow: 0 0 calc(var(--glow) * 12px) var(--amber); }
+.steps li:target .num, .steps li:target .chk::before { animation: pulse 1.4s ease 2; }
+.steps p { margin: 0; font-size: 15.5px; }
+.steps p + p, .steps p + .code, .steps .code + p, .steps p + .tw, .steps p + blockquote { margin-top: 10px; }
+.steps strong { font-weight: 600; }
+code, pre { font-family: var(--font-mono); font-size: 13px; }
+code { background: color-mix(in srgb, var(--c, var(--p2)) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c, var(--p2)) 22%, transparent); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.code { position: relative; }
+pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; line-height: 1.6; }
+pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
+.copy { position: absolute; right: 8px; top: 8px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--panel-solid); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; cursor: pointer; opacity: .85; }
+.copy:hover { color: var(--ink); border-color: var(--c); opacity: 1; }
+.code pre { padding-right: 70px; }
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 40%, transparent); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td:first-child code { white-space: nowrap; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 500; color: var(--muted); font-size: 11px; font-family: var(--font-mono); letter-spacing: .1em; text-transform: uppercase; background: color-mix(in srgb, var(--c) 8%, transparent); }
+blockquote { margin: 10px 0 0; padding: 12px 16px; border-left: 2px solid var(--c); background: color-mix(in srgb, var(--c) 8%, transparent); border-radius: 0 12px 12px 0; color: var(--ink); font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.5; }
+
+footer { margin-top: clamp(40px, 7vw, 80px); border-top: 1px solid var(--line); padding: 28px 0 56px; color: var(--muted); font-size: 13.5px; }
+footer .wrap { display: grid; gap: 10px; }
+footer p { margin: 0; max-width: 78ch; }
+footer .tag { font-family: var(--font-display); font-style: italic; font-size: 18px; color: var(--ink); }
+
+/* Motion */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 16%, transparent); } 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--c) 35%, transparent); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes dash { to { stroke-dashoffset: -22; } }
+@keyframes sheen { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .eyebrow, .hero h1, .hero .lede, .hero .motto, .hero .stats { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .hero h1 { animation-delay: .08s; } .hero .lede { animation-delay: .18s; } .hero .motto { animation-delay: .26s; } .hero .stats { animation-delay: .34s; }
+  .orbit svg { animation: rise 1.2s .2s cubic-bezier(.2,.7,.2,1) both; }
+  .o-spin1 { animation: spin 60s linear infinite; transform-origin: 260px 260px; }
+  .o-spin2 { animation: spin 90s linear infinite reverse; transform-origin: 260px 260px; }
+  .o-spin3 { animation: spin 130s linear infinite; transform-origin: 260px 260px; }
+  .o-spin4 { animation: spin 26s linear infinite; transform-origin: 260px 260px; }
+  .o-spin5 { animation: spin 38s linear infinite reverse; transform-origin: 260px 260px; }
+  h1 em { animation: sheen 9s linear infinite; }
+  .edge.loop { animation: dash 1.6s linear infinite; }
+  .js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .orbit::before { animation: none; }
+  .card, .phase { transition: none; }
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .orbit { max-width: 340px; order: -1; margin-bottom: 4px; }
+  .pr { grid-template-columns: 1fr; }
+  .toggle { margin-left: auto; }
+  .brand span { display: none; }
+}
+@media (max-width: 640px) {
+  .wrap { width: min(1120px, 100% - 28px); }
+  .swipe { display: block; }
+  .nav { display: none; }
+  .phase { padding: 20px 18px 22px; border-radius: 18px; }
+  .chartbox { border-radius: 16px; padding: 8px; }
+  .ph-head h3 { font-size: 22px; }
+  .stats li { flex: 1 1 calc(50% - 10px); }
+}
+
+
+/* Mobile flow list (replaces the pan-and-zoom chart on narrow screens) */
+.printchart { display: none; }
+.mflow { display: none; list-style: none; margin: 0; padding: 0; }
+.mph { --c: var(--p1); position: relative; margin-bottom: 18px; padding: 18px 14px 14px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); border-radius: 18px; background: color-mix(in srgb, var(--c) 6%, var(--panel-solid)); }
+.mph.ph2 { --c: var(--p2); } .mph.ph3 { --c: var(--p3); } .mph.ph4 { --c: var(--p4); }
+.mph-h p { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+.mph-h h3 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 2px 0 14px; }
+.mph ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.mi { position: relative; }
+.mi:not(:last-child)::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 22px; background: var(--edge); }
+.mi:not(:last-child)::before { content: ""; position: absolute; left: calc(50% - 4px); top: calc(100% + 15px); border: 4px solid transparent; border-top: 7px solid var(--edge); border-bottom: 0; }
+.mstep, .mdec, .mcon, .mplain, .mend { display: flex; gap: 12px; align-items: center; background: var(--node); border: 1.4px solid color-mix(in srgb, var(--c) 70%, transparent); border-radius: 12px; padding: 11px 13px; text-decoration: none; }
+.mstep b, .mdec > div > b, .mcon b, .mplain b { display: block; font-size: 14.5px; line-height: 1.3; }
+.mstep small, .mcon small, .mplain small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.mstep .num { flex: none; width: 28px; height: 28px; font-size: 12.5px; }
+.mdec { align-items: flex-start; background: color-mix(in srgb, var(--c) 8%, var(--node)); }
+.mdec ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); }
+.mdec li { display: flex; gap: 8px; align-items: baseline; }
+.pill { flex: none; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); border-radius: 999px; padding: 1px 8px; }
+.dia { flex: none; width: 14px; height: 14px; margin: 3px 4px 0 2px; border: 2px solid var(--c); transform: rotate(45deg); }
+.mcon { display: block; border: 2px solid var(--amber); background: color-mix(in srgb, var(--amber) 11%, var(--node)); }
+.mplain { display: block; }
+.mend { justify-content: center; border: 0; background: var(--irid); color: #05060f; font-weight: 600; font-size: 14.5px; border-radius: 999px; padding: 13px 16px; text-align: center; }
+@media (max-width: 720px) {
+  .mflow { display: block; }
+  .chartbox, .swipe { display: none !important; }
+}
+
+/* Print: light, ink-friendly, no motion */
+@page { margin: 13mm 12mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  body { font-size: 10.5pt; line-height: 1.5; }
+  .steps p { font-size: 10.5pt; }
+  .ph-head { margin-bottom: 12px; }
+  .ph-head h3 { font-size: 19pt; }
+  th, td { padding: 5px 10px; }
+  footer { margin-top: 5mm; padding-top: 4mm; }
+  .kicker { margin-bottom: 4px; } h2 { font-size: 24pt; margin-bottom: 6px; } .sec-lede { margin-bottom: 10px; }
+  body::before, .orbit::before, .top, .skip, .copy, .swipe, .toggle, .phase::before { display: none !important; }
+  .js .reveal { opacity: 1 !important; transform: none !important; }
+  .hero { padding: 6mm 0 6mm; }
+  .hero .wrap { grid-template-columns: 1.2fr .8fr; }
+  h1 { font-size: 30pt; }
+  .stats li { padding: 5px 10px; min-width: 0; }
+  .sec { padding-top: 8mm; }
+  .card, .phase { box-shadow: none !important; break-inside: avoid; }
+  .chartbox { overflow: visible; box-shadow: none; padding: 6px; background: #fff; }
+  .chartbox svg { min-width: 0; }
+  .phases { grid-template-columns: 1fr; gap: 10px; }
+  .phase { break-inside: avoid; padding: 14px 16px; }
+  #notes { break-before: page; }
+  .steps li { break-inside: avoid; }
+  .steps { gap: 11px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9pt; }
+  .code pre { padding-right: 16px; }
+  .band { fill: color-mix(in srgb, var(--c) 7%, #fff); }
+  .mflow, .chartbox { display: none !important; }
+  .printchart { display: block !important; }
+  .printchart svg { display: block; width: 100%; height: auto; color: var(--edge); font-family: var(--font-body); break-inside: avoid; }
+  .printchart .pb { break-before: page; }
+  #flow { break-before: page; }
+  .orbit { max-width: 72mm !important; order: 0 !important; margin: 0 !important; }
+  .hero .wrap { grid-template-columns: 1.35fr .65fr !important; gap: 8mm; }
+  .pr { grid-template-columns: repeat(3, minmax(0,1fr)) !important; gap: 8px; }
+  .card { padding: 12px 14px; }
+  .stats { flex-wrap: nowrap; }
+  .stats li { flex: 1 1 0 !important; min-width: 0; }
+  .hero h1 { font-size: 34pt; }
+  .hero { padding: 14mm 0 10mm; }
+  .hero .wrap { align-items: start; }
+  .stats b { font-size: 26pt; background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--p2); }
+  h1 em { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--p2); }
+  .orbit svg { overflow: hidden; }
+  .pr { padding-top: 6mm; }
+  .motto { margin-bottom: 14px; }
+  .lede { font-size: 11pt; }
+  footer { margin-top: 8mm; padding-bottom: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#flow">Skip to the flow chart</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><i aria-hidden="true"></i><span>Blueprint · Setup flow</span></div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#flow">Flow chart</a>
+      <a href="#phase-1">Once</a>
+      <a href="#phase-2">Each tool</a>
+      <a href="#phase-3">Every session</a>
+      <a href="#phase-4">Over time</a>
+    </nav>
+    <button class="toggle" type="button" id="theme" aria-pressed="false">Light theme</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="title">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Blueprint template · draft 0.1.0 · user guide</p>
+      <h1 id="title">Set up your Blueprint for <em>every agent and model</em> you use</h1>
+      <p class="lede">You write one record of how you think, learn, create and aspire. You keep the file. Each AI tool gets the same instructions and its own time-limited grant, so you can add or swap tools without rewriting anything about yourself.</p>
+      <p class="motto">Models are replaceable. Context is sovereign.</p>
+      <ul class="stats" aria-label="The guide at a glance">
+        <li><b>4</b><span>phases</span></li>
+        <li><b>10</b><span>numbered steps</span></li>
+        <li><b>5</b><span>decision points</span></li>
+        <li><b>2</b><span>consent stops</span></li>
+      </ul>
+    </div>
+    <div class="orbit">
+      <svg viewBox="0 0 520 520" role="img" aria-label="Four nested rings around a bright core labelled Your record. From the inside out the rings are: once, for each tool, every session, and over time.">
+        <defs>
+          <radialGradient id="core" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#7fe7ff"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff7ad9"/></radialGradient>
+          <filter id="blur"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <circle cx="260" cy="260" r="225" class="o-ring o-r4"/>
+        <circle cx="260" cy="260" r="170" class="o-ring o-r3"/>
+        <circle cx="260" cy="260" r="115" class="o-ring o-r2"/>
+        <circle cx="260" cy="260" r="60" class="o-ring o-r1"/>
+        <g class="o-spin3"><circle cx="260" cy="260" r="237" class="o-ring o-dash o-r4"/></g>
+        <g class="o-spin2"><circle cx="260" cy="260" r="182" class="o-ring o-dash o-r3"/></g>
+        <g class="o-spin1"><circle cx="260" cy="260" r="127" class="o-ring o-dash o-r2"/></g>
+        <g class="o-spin4"><circle cx="260" cy="200" r="5" fill="var(--p1)"/><circle cx="260" cy="200" r="11" fill="var(--p1)" opacity=".25"/></g>
+        <g class="o-spin5"><circle cx="260" cy="145" r="5" fill="var(--p2)"/><circle cx="260" cy="145" r="11" fill="var(--p2)" opacity=".25"/></g>
+        <g class="o-spin3"><circle cx="260" cy="90" r="5" fill="var(--p3)"/><circle cx="260" cy="90" r="11" fill="var(--p3)" opacity=".25"/></g>
+        <g class="o-spin1"><circle cx="260" cy="35" r="5" fill="var(--p4)"/><circle cx="260" cy="35" r="11" fill="var(--p4)" opacity=".25"/></g>
+        <circle cx="260" cy="260" r="36" fill="url(#core)" filter="url(#blur)" opacity=".9"/>
+        <circle cx="260" cy="260" r="30" fill="url(#core)"/>
+        <text class="o-core-t" x="260" y="257" text-anchor="middle">Your</text>
+        <text class="o-core-t" x="260" y="273" text-anchor="middle">record</text>
+        <text class="o-lbl" x="260" y="204" text-anchor="middle">01 · ONCE</text>
+        <text class="o-lbl" x="260" y="149" text-anchor="middle">02 · EACH TOOL</text>
+        <text class="o-lbl" x="260" y="94" text-anchor="middle">03 · EVERY SESSION</text>
+        <text class="o-lbl" x="260" y="39" text-anchor="middle">04 · OVER TIME</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" aria-label="Principles">
+  <div class="pr">
+    <div class="card reveal"><h3>You keep the file</h3><p>The canonical copy lives where you control it: a local encrypted folder, a personal device, or storage you picked.</p></div>
+    <div class="card reveal"><h3>No grant, no access</h3><p><code>default_scope</code> is fixed at <code>none</code>, so a tool without a grant gets nothing.</p></div>
+    <div class="card reveal"><h3>You approve every change</h3><p>The AI describes a change in plain language and waits. You approve or reject it, and the record logs the outcome.</p></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="flow" aria-labelledby="flow-h">
+  <p class="kicker">The flow</p>
+  <h2 id="flow-h">Four phases, one record</h2>
+  <p class="sec-lede">Read it top to bottom. Each numbered node jumps to its notes below.</p>
+  <ul class="legend" aria-label="Chart legend">
+    <li><svg viewBox="0 0 30 18" aria-hidden="true"><rect class="lg-node" x="1" y="2" width="28" height="14" rx="4"/></svg>Step</li>
+    <li><svg viewBox="0 0 30 18" aria-hidden="true"><polygon class="lg-dec" points="1,9 15,1 29,9 15,17"/></svg>Decision</li>
+    <li><svg viewBox="0 0 30 18" aria-hidden="true"><rect class="lg-con" x="1" y="2" width="28" height="14" rx="4"/></svg>Consent point</li>
+    <li><svg viewBox="0 0 30 18" aria-hidden="true"><path class="lg-loop" d="M1 9 H29"/></svg>Loops back</li>
+  </ul>
+  <figure>
+    <p class="swipe" aria-hidden="true">Swipe sideways to pan the chart ↔</p>
+    <div class="chartbox" tabindex="0" role="region" aria-label="Flow chart, scrollable">
+      <p class="sr" id="chart-desc">Flow chart in four phases. Once: copy an example file, replace it with your own entries, set the AI rules, validate against the schema, store the file where you control it. For each tool: install SKILL.md and add a consent grant, repeating for every agent or model. Every session: hand over the file, the AI checks for a live grant and asks you if none covers its need, works inside the grant, and any proposed change needs your approval before the record logs it. Over time: review on your cadence, revoke or delete at any time, and when a model is new or replaced return to the install step with the record unchanged.</p>
+      <svg viewBox="0 0 940 1706" role="group" aria-describedby="chart-desc" aria-label="Blueprint setup flow chart">
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+  <linearGradient id="irid" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0ff"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
+</defs>
+<g class="ph1"><rect class="band" x="8" y="16" width="924" height="476" rx="16"/><circle class="ring on" cx="112" cy="320" r="24"/><circle class="ring" cx="112" cy="320" r="48"/><circle class="ring" cx="112" cy="320" r="72"/><circle class="ring" cx="112" cy="320" r="96"/><circle class="ringdot" cx="112" cy="320" r="5"/>
+  <text class="ph-e" x="30" y="52">PHASE 1 · ONCE</text><text class="ph-t" x="30" y="76">Build your record</text></g>
+<g class="ph2"><rect class="band" x="8" y="504" width="924" height="300" rx="16"/><circle class="ring" cx="112" cy="700" r="24"/><circle class="ring on" cx="112" cy="700" r="48"/><circle class="ring" cx="112" cy="700" r="72"/><circle class="ring" cx="112" cy="700" r="96"/><circle class="ringdot" cx="112" cy="700" r="5"/>
+  <text class="ph-e" x="30" y="540">PHASE 2 · FOR EACH TOOL</text><text class="ph-t" x="30" y="564">Connect agents</text><text class="ph-t" x="30" y="585">and models</text></g>
+<g class="ph3"><rect class="band" x="8" y="816" width="924" height="486" rx="16"/><circle class="ring" cx="112" cy="1090" r="24"/><circle class="ring" cx="112" cy="1090" r="48"/><circle class="ring on" cx="112" cy="1090" r="72"/><circle class="ring" cx="112" cy="1090" r="96"/><circle class="ringdot" cx="112" cy="1090" r="5"/>
+  <text class="ph-e" x="30" y="852">PHASE 3 · EVERY SESSION</text><text class="ph-t" x="30" y="876">Work with</text><text class="ph-t" x="30" y="897">the record</text></g>
+<g class="ph4"><rect class="band" x="8" y="1314" width="924" height="376" rx="16"/><circle class="ring" cx="112" cy="1560" r="24"/><circle class="ring" cx="112" cy="1560" r="48"/><circle class="ring" cx="112" cy="1560" r="72"/><circle class="ring on" cx="112" cy="1560" r="96"/><circle class="ringdot" cx="112" cy="1560" r="5"/>
+  <text class="ph-e" x="30" y="1350">PHASE 4 · OVER TIME</text><text class="ph-t" x="30" y="1374">Keep it current</text></g>
+
+<path class="edge" d="M380 100 V131" marker-end="url(#arrow)"/><path class="edge" d="M380 188 V219" marker-end="url(#arrow)"/><path class="edge" d="M380 276 V305" marker-end="url(#arrow)"/><path class="edge" d="M380 386 V415" marker-end="url(#arrow)"/><path class="edge" d="M380 472 V531" marker-end="url(#arrow)"/>
+<path class="edge" d="M380 588 V619" marker-end="url(#arrow)"/><path class="edge" d="M380 676 V705" marker-end="url(#arrow)"/><path class="edge" d="M380 786 V843" marker-end="url(#arrow)"/><path class="edge" d="M380 900 V929" marker-end="url(#arrow)"/><path class="edge" d="M380 1010 V1039" marker-end="url(#arrow)"/>
+<path class="edge" d="M380 1096 V1125" marker-end="url(#arrow)"/><path class="edge" d="M380 1206 V1341" marker-end="url(#arrow)"/><path class="edge" d="M380 1398 V1429" marker-end="url(#arrow)"/><path class="edge" d="M380 1486 V1515" marker-end="url(#arrow)"/><path class="edge" d="M380 1596 V1625" marker-end="url(#arrow)"/>
+<path class="edge" d="M500 346 H619" marker-end="url(#arrow)"/><path class="edge loop" d="M745 318 V160 H541" marker-end="url(#arrow)"/><path class="edge loop" d="M500 746 H745 V572 H541" marker-end="url(#arrow)"/><path class="edge" d="M500 970 H619" marker-end="url(#arrow)"/>
+<path class="edge" d="M745 998 V1068 H541" marker-end="url(#arrow)"/><path class="edge" d="M500 1166 H619" marker-end="url(#arrow)"/><path class="edge" d="M745 1194 V1225" marker-end="url(#arrow)"/><path class="edge" d="M745 1282 V1370 H541" marker-end="url(#arrow)"/><path class="edge loop" d="M500 1556 H905 V548 H541" marker-end="url(#arrow)"/>
+
+<text class="lbl" x="392" y="405">yes</text><text class="lbl" x="548" y="339">no</text><text class="lbl" x="755" y="244">check again</text>
+<text class="lbl" x="548" y="739">yes, next tool</text><text class="lbl" x="392" y="820">no</text><text class="lbl" x="392" y="1029">yes</text>
+<text class="lbl" x="548" y="963">no</text><text class="lbl-c" x="755" y="1038">your answer</text><text class="lbl" x="548" y="1159">yes</text>
+<text class="lbl" x="392" y="1228">no</text><text class="lbl" x="755" y="1330">logged</text><text class="lbl" x="548" y="1549">yes</text>
+<text class="lbl" x="392" y="1615">no</text><text class="lbl" x="600" y="541">new tool, same record</text>
+
+<g class="ph1">
+<a class="sn" href="#s1" aria-label="Step 1: Copy an example persona file. Jump to its notes.">
+  <rect class="node" x="220" y="44" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="72" r="12"/><text class="badge-t" x="244" y="76" text-anchor="middle">1</text>
+  <text class="t" x="264" y="67">Copy an example persona file</text>
+  <text class="s" x="264" y="85">examples/*.json → my-blueprint.json</text></a>
+<a class="sn" href="#s2" aria-label="Step 2: Replace it with your own entries. Jump to its notes.">
+  <rect class="node" x="220" y="132" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="160" r="12"/><text class="badge-t" x="244" y="164" text-anchor="middle">2</text>
+  <text class="t" x="264" y="155">Replace it with your own entries</text>
+  <text class="s" x="264" y="173">six required sections; five honest entries</text></a>
+<a class="sn" href="#s3" aria-label="Step 3: Set the rules for any AI. Jump to its notes.">
+  <rect class="node" x="220" y="220" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="248" r="12"/><text class="badge-t" x="244" y="252" text-anchor="middle">3</text>
+  <text class="t" x="264" y="243">Set the rules for any AI</text>
+  <text class="s" x="264" y="261">witness role, write policy, no-go topics</text></a>
+<polygon class="node dec" points="260,346 380,306 500,346 380,386"/>
+  <text class="d" x="380" y="343" text-anchor="middle">Passes the</text><text class="d" x="380" y="358" text-anchor="middle">schema check?</text>
+<rect class="node" x="620" y="318" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="341">Fix what the validator names</text><text class="s" x="634" y="359">the error points at the entry</text>
+<a class="sn" href="#s4" aria-label="Step 4: Store it where you control it. Jump to its notes.">
+  <rect class="node" x="220" y="416" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="444" r="12"/><text class="badge-t" x="244" y="448" text-anchor="middle">4</text>
+  <text class="t" x="264" y="439">Store it where you control it</text>
+  <text class="s" x="264" y="457">local encrypted folder; no server required</text></a>
+</g>
+<g class="ph2">
+<a class="sn" href="#s5" aria-label="Step 5: Install SKILL.md in the tool. Jump to its notes.">
+  <rect class="node" x="220" y="532" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="560" r="12"/><text class="badge-t" x="244" y="564" text-anchor="middle">5</text>
+  <text class="t" x="264" y="555">Install SKILL.md in the tool</text>
+  <text class="s" x="264" y="573">skill folder, custom instructions, prompt</text></a>
+<a class="sn" href="#s6" aria-label="Step 6: Add a consent grant for that tool. Jump to its notes.">
+  <rect class="node" x="220" y="620" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="648" r="12"/><text class="badge-t" x="244" y="652" text-anchor="middle">6</text>
+  <text class="t" x="264" y="643">Add a consent grant for that tool</text>
+  <text class="s" x="264" y="661">audience, purpose, scope, access, expiry</text></a>
+<polygon class="node dec" points="260,746 380,706 500,746 380,786"/>
+  <text class="d" x="380" y="743" text-anchor="middle">Another agent</text><text class="d" x="380" y="758" text-anchor="middle">or model?</text>
+</g>
+<g class="ph3">
+<a class="sn" href="#s7" aria-label="Step 7: Open a session: hand over the file. Jump to its notes.">
+  <rect class="node" x="220" y="844" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="872" r="12"/><text class="badge-t" x="244" y="876" text-anchor="middle">7</text>
+  <text class="t" x="264" y="867">Open a session: hand over the file</text>
+  <text class="s" x="264" y="885">say what you allow; AI reads consent first</text></a>
+<polygon class="node dec" points="260,970 380,930 500,970 380,1010"/>
+  <text class="d" x="380" y="967" text-anchor="middle">Live grant covers</text><text class="d" x="380" y="982" text-anchor="middle">what it needs?</text>
+<rect class="node consent" x="620" y="942" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="965">AI asks; you say yes or no</text><text class="s" x="634" y="983">a no costs you nothing</text>
+<a class="sn" href="#s8" aria-label="Step 8: AI works inside the grant. Jump to its notes.">
+  <rect class="node" x="220" y="1040" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1068" r="12"/><text class="badge-t" x="244" y="1072" text-anchor="middle">8</text>
+  <text class="t" x="264" y="1063">AI works inside the grant</text>
+  <text class="s" x="264" y="1081">evidence as fact, inferences as guesses</text></a>
+<polygon class="node dec" points="260,1166 380,1126 500,1166 380,1206"/>
+  <text class="d" x="380" y="1163" text-anchor="middle">AI proposes</text><text class="d" x="380" y="1178" text-anchor="middle">a change?</text>
+<rect class="node consent" x="620" y="1138" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="1161">You approve or reject it</text><text class="s" x="634" y="1179">read_only: you make the edit</text>
+<rect class="node" x="620" y="1226" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="1249">Record logs the outcome</text><text class="s" x="634" y="1267">approved: revision +1, changelog</text>
+</g>
+<g class="ph4">
+<a class="sn" href="#s9" aria-label="Step 9: Review on your own cadence. Jump to its notes.">
+  <rect class="node" x="220" y="1342" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1370" r="12"/><text class="badge-t" x="244" y="1374" text-anchor="middle">9</text>
+  <text class="t" x="264" y="1365">Review on your own cadence</text>
+  <text class="s" x="264" y="1383">retire stale guesses, promote with evidence</text></a>
+<a class="sn" href="#s10" aria-label="Step 10: Revoke, correct or delete anytime. Jump to its notes.">
+  <rect class="node" x="220" y="1430" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1458" r="12"/><text class="badge-t" x="244" y="1462" text-anchor="middle">10</text>
+  <text class="t" x="264" y="1453">Revoke, correct or delete anytime</text>
+  <text class="s" x="264" y="1471">tools stop using revoked data at once</text></a>
+<polygon class="node dec" points="260,1556 380,1516 500,1556 380,1596"/>
+  <text class="d" x="380" y="1553" text-anchor="middle">New or replaced</text><text class="d" x="380" y="1568" text-anchor="middle">model?</text>
+</g>
+<rect class="end" x="220" y="1626" width="320" height="44" rx="22"/>
+<text class="end-t" x="380" y="1653" text-anchor="middle">Carry on. The record stays yours.</text>
+      </svg>
+    </div>
+<ol class="mflow" aria-label="Blueprint setup flow, as a vertical list">
+<li class="mph ph1"><div class="mph-h"><p>Phase 1 · Once</p><h3>Build your record</h3></div><ol><li class="mi"><a class="mstep" href="#s1"><span class="num">1</span><span><b>Copy an example persona file</b><small>examples/*.json → my-blueprint.json</small></span></a></li><li class="mi"><a class="mstep" href="#s2"><span class="num">2</span><span><b>Replace it with your own entries</b><small>six required sections; five honest entries</small></span></a></li><li class="mi"><a class="mstep" href="#s3"><span class="num">3</span><span><b>Set the rules for any AI</b><small>witness role, write policy, no-go topics</small></span></a></li><li class="mi"><div class="mdec"><span class="dia" aria-hidden="true"></span><div><b>Passes the schema check?</b><ul><li><span class="pill">no</span>Fix what the validator names (the error points at the entry), then check again.</li><li><span class="pill">yes</span>Go on to step 4.</li></ul></div></div></li><li class="mi"><a class="mstep" href="#s4"><span class="num">4</span><span><b>Store it where you control it</b><small>local encrypted folder; no server required</small></span></a></li></ol></li>
+<li class="mph ph2"><div class="mph-h"><p>Phase 2 · For each tool</p><h3>Connect agents and models</h3></div><ol><li class="mi"><a class="mstep" href="#s5"><span class="num">5</span><span><b>Install SKILL.md in the tool</b><small>skill folder, custom instructions, prompt</small></span></a></li><li class="mi"><a class="mstep" href="#s6"><span class="num">6</span><span><b>Add a consent grant for that tool</b><small>audience, purpose, scope, access, expiry</small></span></a></li><li class="mi"><div class="mdec"><span class="dia" aria-hidden="true"></span><div><b>Another agent or model?</b><ul><li><span class="pill">yes, next tool</span>Back to step 5: new tool, same record.</li><li><span class="pill">no</span>On to the session.</li></ul></div></div></li></ol></li>
+<li class="mph ph3"><div class="mph-h"><p>Phase 3 · Every session</p><h3>Work with the record</h3></div><ol><li class="mi"><a class="mstep" href="#s7"><span class="num">7</span><span><b>Open a session: hand over the file</b><small>say what you allow; AI reads consent first</small></span></a></li><li class="mi"><div class="mdec"><span class="dia" aria-hidden="true"></span><div><b>Live grant covers what it needs?</b><ul><li><span class="pill">no</span>The AI asks and you answer (below), then it carries on.</li><li><span class="pill">yes</span>Go on to step 8.</li></ul></div></div></li><li class="mi"><div class="mcon"><b>Consent point: AI asks; you say yes or no</b><small>a no costs you nothing</small></div></li><li class="mi"><a class="mstep" href="#s8"><span class="num">8</span><span><b>AI works inside the grant</b><small>evidence as fact, inferences as guesses</small></span></a></li><li class="mi"><div class="mdec"><span class="dia" aria-hidden="true"></span><div><b>AI proposes a change?</b><ul><li><span class="pill">yes</span>You decide (below).</li><li><span class="pill">no</span>On to the review phase.</li></ul></div></div></li><li class="mi"><div class="mcon"><b>Consent point: you approve or reject it</b><small>read_only: you make the edit</small></div></li><li class="mi"><div class="mplain"><b>Record logs the outcome</b><small>approved: revision +1, changelog</small></div></li></ol></li>
+<li class="mph ph4"><div class="mph-h"><p>Phase 4 · Over time</p><h3>Keep it current</h3></div><ol><li class="mi"><a class="mstep" href="#s9"><span class="num">9</span><span><b>Review on your own cadence</b><small>retire stale guesses, promote with evidence</small></span></a></li><li class="mi"><a class="mstep" href="#s10"><span class="num">10</span><span><b>Revoke, correct or delete anytime</b><small>tools stop using revoked data at once</small></span></a></li><li class="mi"><div class="mdec"><span class="dia" aria-hidden="true"></span><div><b>New or replaced model?</b><ul><li><span class="pill">yes</span>Back to step 5.</li><li><span class="pill">no</span>Carry on.</li></ul></div></div></li><li class="mi"><div class="mend">Carry on. The record stays yours.</div></li></ol></li>
+</ol>
+    <div class="printchart" aria-hidden="true"><svg class="pa" viewBox="0 0 940 810">
+<defs>
+  <marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+  <linearGradient id="iridA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0ff"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
+</defs>
+<g class="ph1"><rect class="band" x="8" y="16" width="924" height="476" rx="16"/><circle class="ring on" cx="112" cy="320" r="24"/><circle class="ring" cx="112" cy="320" r="48"/><circle class="ring" cx="112" cy="320" r="72"/><circle class="ring" cx="112" cy="320" r="96"/><circle class="ringdot" cx="112" cy="320" r="5"/>
+  <text class="ph-e" x="30" y="52">PHASE 1 · ONCE</text><text class="ph-t" x="30" y="76">Build your record</text></g>
+<g class="ph2"><rect class="band" x="8" y="504" width="924" height="300" rx="16"/><circle class="ring" cx="112" cy="700" r="24"/><circle class="ring on" cx="112" cy="700" r="48"/><circle class="ring" cx="112" cy="700" r="72"/><circle class="ring" cx="112" cy="700" r="96"/><circle class="ringdot" cx="112" cy="700" r="5"/>
+  <text class="ph-e" x="30" y="540">PHASE 2 · FOR EACH TOOL</text><text class="ph-t" x="30" y="564">Connect agents</text><text class="ph-t" x="30" y="585">and models</text></g>
+<g class="ph3"><rect class="band" x="8" y="816" width="924" height="486" rx="16"/><circle class="ring" cx="112" cy="1090" r="24"/><circle class="ring" cx="112" cy="1090" r="48"/><circle class="ring on" cx="112" cy="1090" r="72"/><circle class="ring" cx="112" cy="1090" r="96"/><circle class="ringdot" cx="112" cy="1090" r="5"/>
+  <text class="ph-e" x="30" y="852">PHASE 3 · EVERY SESSION</text><text class="ph-t" x="30" y="876">Work with</text><text class="ph-t" x="30" y="897">the record</text></g>
+<g class="ph4"><rect class="band" x="8" y="1314" width="924" height="376" rx="16"/><circle class="ring" cx="112" cy="1560" r="24"/><circle class="ring" cx="112" cy="1560" r="48"/><circle class="ring" cx="112" cy="1560" r="72"/><circle class="ring on" cx="112" cy="1560" r="96"/><circle class="ringdot" cx="112" cy="1560" r="5"/>
+  <text class="ph-e" x="30" y="1350">PHASE 4 · OVER TIME</text><text class="ph-t" x="30" y="1374">Keep it current</text></g>
+
+<path class="edge" d="M380 100 V131" marker-end="url(#arrowA)"/><path class="edge" d="M380 188 V219" marker-end="url(#arrowA)"/><path class="edge" d="M380 276 V305" marker-end="url(#arrowA)"/><path class="edge" d="M380 386 V415" marker-end="url(#arrowA)"/><path class="edge" d="M380 472 V531" marker-end="url(#arrowA)"/>
+<path class="edge" d="M380 588 V619" marker-end="url(#arrowA)"/><path class="edge" d="M380 676 V705" marker-end="url(#arrowA)"/><path class="edge" d="M380 786 V843" marker-end="url(#arrowA)"/><path class="edge" d="M380 900 V929" marker-end="url(#arrowA)"/><path class="edge" d="M380 1010 V1039" marker-end="url(#arrowA)"/>
+<path class="edge" d="M380 1096 V1125" marker-end="url(#arrowA)"/><path class="edge" d="M380 1206 V1341" marker-end="url(#arrowA)"/><path class="edge" d="M380 1398 V1429" marker-end="url(#arrowA)"/><path class="edge" d="M380 1486 V1515" marker-end="url(#arrowA)"/><path class="edge" d="M380 1596 V1625" marker-end="url(#arrowA)"/>
+<path class="edge" d="M500 346 H619" marker-end="url(#arrowA)"/><path class="edge loop" d="M745 318 V160 H541" marker-end="url(#arrowA)"/><path class="edge loop" d="M500 746 H745 V572 H541" marker-end="url(#arrowA)"/><path class="edge" d="M500 970 H619" marker-end="url(#arrowA)"/>
+<path class="edge" d="M745 998 V1068 H541" marker-end="url(#arrowA)"/><path class="edge" d="M500 1166 H619" marker-end="url(#arrowA)"/><path class="edge" d="M745 1194 V1225" marker-end="url(#arrowA)"/><path class="edge" d="M745 1282 V1370 H541" marker-end="url(#arrowA)"/><path class="edge loop" d="M500 1556 H905 V548 H541" marker-end="url(#arrowA)"/>
+
+<text class="lbl" x="392" y="405">yes</text><text class="lbl" x="548" y="339">no</text><text class="lbl" x="755" y="244">check again</text>
+<text class="lbl" x="548" y="739">yes, next tool</text><text class="lbl" x="392" y="820">no</text><text class="lbl" x="392" y="1029">yes</text>
+<text class="lbl" x="548" y="963">no</text><text class="lbl-c" x="755" y="1038">your answer</text><text class="lbl" x="548" y="1159">yes</text>
+<text class="lbl" x="392" y="1228">no</text><text class="lbl" x="755" y="1330">logged</text><text class="lbl" x="548" y="1549">yes</text>
+<text class="lbl" x="392" y="1615">no</text><text class="lbl" x="600" y="541">new tool, same record</text>
+
+<g class="ph1">
+<g class="sn">
+  <rect class="node" x="220" y="44" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="72" r="12"/><text class="badge-t" x="244" y="76" text-anchor="middle">1</text>
+  <text class="t" x="264" y="67">Copy an example persona file</text>
+  <text class="s" x="264" y="85">examples/*.json → my-blueprint.json</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="132" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="160" r="12"/><text class="badge-t" x="244" y="164" text-anchor="middle">2</text>
+  <text class="t" x="264" y="155">Replace it with your own entries</text>
+  <text class="s" x="264" y="173">six required sections; five honest entries</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="220" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="248" r="12"/><text class="badge-t" x="244" y="252" text-anchor="middle">3</text>
+  <text class="t" x="264" y="243">Set the rules for any AI</text>
+  <text class="s" x="264" y="261">witness role, write policy, no-go topics</text></g>
+<polygon class="node dec" points="260,346 380,306 500,346 380,386"/>
+  <text class="d" x="380" y="343" text-anchor="middle">Passes the</text><text class="d" x="380" y="358" text-anchor="middle">schema check?</text>
+<rect class="node" x="620" y="318" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="341">Fix what the validator names</text><text class="s" x="634" y="359">the error points at the entry</text>
+<g class="sn">
+  <rect class="node" x="220" y="416" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="444" r="12"/><text class="badge-t" x="244" y="448" text-anchor="middle">4</text>
+  <text class="t" x="264" y="439">Store it where you control it</text>
+  <text class="s" x="264" y="457">local encrypted folder; no server required</text></g>
+</g>
+<g class="ph2">
+<g class="sn">
+  <rect class="node" x="220" y="532" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="560" r="12"/><text class="badge-t" x="244" y="564" text-anchor="middle">5</text>
+  <text class="t" x="264" y="555">Install SKILL.md in the tool</text>
+  <text class="s" x="264" y="573">skill folder, custom instructions, prompt</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="620" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="648" r="12"/><text class="badge-t" x="244" y="652" text-anchor="middle">6</text>
+  <text class="t" x="264" y="643">Add a consent grant for that tool</text>
+  <text class="s" x="264" y="661">audience, purpose, scope, access, expiry</text></g>
+<polygon class="node dec" points="260,746 380,706 500,746 380,786"/>
+  <text class="d" x="380" y="743" text-anchor="middle">Another agent</text><text class="d" x="380" y="758" text-anchor="middle">or model?</text>
+</g>
+<g class="ph3">
+<g class="sn">
+  <rect class="node" x="220" y="844" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="872" r="12"/><text class="badge-t" x="244" y="876" text-anchor="middle">7</text>
+  <text class="t" x="264" y="867">Open a session: hand over the file</text>
+  <text class="s" x="264" y="885">say what you allow; AI reads consent first</text></g>
+<polygon class="node dec" points="260,970 380,930 500,970 380,1010"/>
+  <text class="d" x="380" y="967" text-anchor="middle">Live grant covers</text><text class="d" x="380" y="982" text-anchor="middle">what it needs?</text>
+<rect class="node consent" x="620" y="942" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="965">AI asks; you say yes or no</text><text class="s" x="634" y="983">a no costs you nothing</text>
+<g class="sn">
+  <rect class="node" x="220" y="1040" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1068" r="12"/><text class="badge-t" x="244" y="1072" text-anchor="middle">8</text>
+  <text class="t" x="264" y="1063">AI works inside the grant</text>
+  <text class="s" x="264" y="1081">evidence as fact, inferences as guesses</text></g>
+<polygon class="node dec" points="260,1166 380,1126 500,1166 380,1206"/>
+  <text class="d" x="380" y="1163" text-anchor="middle">AI proposes</text><text class="d" x="380" y="1178" text-anchor="middle">a change?</text>
+<rect class="node consent" x="620" y="1138" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="1161">You approve or reject it</text><text class="s" x="634" y="1179">read_only: you make the edit</text>
+<rect class="node" x="620" y="1226" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="1249">Record logs the outcome</text><text class="s" x="634" y="1267">approved: revision +1, changelog</text>
+</g>
+<g class="ph4">
+<g class="sn">
+  <rect class="node" x="220" y="1342" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1370" r="12"/><text class="badge-t" x="244" y="1374" text-anchor="middle">9</text>
+  <text class="t" x="264" y="1365">Review on your own cadence</text>
+  <text class="s" x="264" y="1383">retire stale guesses, promote with evidence</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="1430" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1458" r="12"/><text class="badge-t" x="244" y="1462" text-anchor="middle">10</text>
+  <text class="t" x="264" y="1453">Revoke, correct or delete anytime</text>
+  <text class="s" x="264" y="1471">tools stop using revoked data at once</text></g>
+<polygon class="node dec" points="260,1556 380,1516 500,1556 380,1596"/>
+  <text class="d" x="380" y="1553" text-anchor="middle">New or replaced</text><text class="d" x="380" y="1568" text-anchor="middle">model?</text>
+</g>
+<rect class="end" x="220" y="1626" width="320" height="44" rx="22"/>
+<text class="end-t" x="380" y="1653" text-anchor="middle">Carry on. The record stays yours.</text></svg><svg class="pb" viewBox="0 810 940 896">
+<defs>
+  <marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+  <linearGradient id="iridB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ee0ff"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient>
+</defs>
+<g class="ph1"><rect class="band" x="8" y="16" width="924" height="476" rx="16"/><circle class="ring on" cx="112" cy="320" r="24"/><circle class="ring" cx="112" cy="320" r="48"/><circle class="ring" cx="112" cy="320" r="72"/><circle class="ring" cx="112" cy="320" r="96"/><circle class="ringdot" cx="112" cy="320" r="5"/>
+  <text class="ph-e" x="30" y="52">PHASE 1 · ONCE</text><text class="ph-t" x="30" y="76">Build your record</text></g>
+<g class="ph2"><rect class="band" x="8" y="504" width="924" height="300" rx="16"/><circle class="ring" cx="112" cy="700" r="24"/><circle class="ring on" cx="112" cy="700" r="48"/><circle class="ring" cx="112" cy="700" r="72"/><circle class="ring" cx="112" cy="700" r="96"/><circle class="ringdot" cx="112" cy="700" r="5"/>
+  <text class="ph-e" x="30" y="540">PHASE 2 · FOR EACH TOOL</text><text class="ph-t" x="30" y="564">Connect agents</text><text class="ph-t" x="30" y="585">and models</text></g>
+<g class="ph3"><rect class="band" x="8" y="816" width="924" height="486" rx="16"/><circle class="ring" cx="112" cy="1090" r="24"/><circle class="ring" cx="112" cy="1090" r="48"/><circle class="ring on" cx="112" cy="1090" r="72"/><circle class="ring" cx="112" cy="1090" r="96"/><circle class="ringdot" cx="112" cy="1090" r="5"/>
+  <text class="ph-e" x="30" y="852">PHASE 3 · EVERY SESSION</text><text class="ph-t" x="30" y="876">Work with</text><text class="ph-t" x="30" y="897">the record</text></g>
+<g class="ph4"><rect class="band" x="8" y="1314" width="924" height="376" rx="16"/><circle class="ring" cx="112" cy="1560" r="24"/><circle class="ring" cx="112" cy="1560" r="48"/><circle class="ring" cx="112" cy="1560" r="72"/><circle class="ring on" cx="112" cy="1560" r="96"/><circle class="ringdot" cx="112" cy="1560" r="5"/>
+  <text class="ph-e" x="30" y="1350">PHASE 4 · OVER TIME</text><text class="ph-t" x="30" y="1374">Keep it current</text></g>
+
+<path class="edge" d="M380 100 V131" marker-end="url(#arrowB)"/><path class="edge" d="M380 188 V219" marker-end="url(#arrowB)"/><path class="edge" d="M380 276 V305" marker-end="url(#arrowB)"/><path class="edge" d="M380 386 V415" marker-end="url(#arrowB)"/><path class="edge" d="M380 472 V531" marker-end="url(#arrowB)"/>
+<path class="edge" d="M380 588 V619" marker-end="url(#arrowB)"/><path class="edge" d="M380 676 V705" marker-end="url(#arrowB)"/><path class="edge" d="M380 786 V843" marker-end="url(#arrowB)"/><path class="edge" d="M380 900 V929" marker-end="url(#arrowB)"/><path class="edge" d="M380 1010 V1039" marker-end="url(#arrowB)"/>
+<path class="edge" d="M380 1096 V1125" marker-end="url(#arrowB)"/><path class="edge" d="M380 1206 V1341" marker-end="url(#arrowB)"/><path class="edge" d="M380 1398 V1429" marker-end="url(#arrowB)"/><path class="edge" d="M380 1486 V1515" marker-end="url(#arrowB)"/><path class="edge" d="M380 1596 V1625" marker-end="url(#arrowB)"/>
+<path class="edge" d="M500 346 H619" marker-end="url(#arrowB)"/><path class="edge loop" d="M745 318 V160 H541" marker-end="url(#arrowB)"/><path class="edge loop" d="M500 746 H745 V572 H541" marker-end="url(#arrowB)"/><path class="edge" d="M500 970 H619" marker-end="url(#arrowB)"/>
+<path class="edge" d="M745 998 V1068 H541" marker-end="url(#arrowB)"/><path class="edge" d="M500 1166 H619" marker-end="url(#arrowB)"/><path class="edge" d="M745 1194 V1225" marker-end="url(#arrowB)"/><path class="edge" d="M745 1282 V1370 H541" marker-end="url(#arrowB)"/><path class="edge loop" d="M500 1556 H905 V548 H541" marker-end="url(#arrowB)"/>
+
+<text class="lbl" x="392" y="405">yes</text><text class="lbl" x="548" y="339">no</text><text class="lbl" x="755" y="244">check again</text>
+<text class="lbl" x="548" y="739">yes, next tool</text><text class="lbl" x="392" y="820">no</text><text class="lbl" x="392" y="1029">yes</text>
+<text class="lbl" x="548" y="963">no</text><text class="lbl-c" x="755" y="1038">your answer</text><text class="lbl" x="548" y="1159">yes</text>
+<text class="lbl" x="392" y="1228">no</text><text class="lbl" x="755" y="1330">logged</text><text class="lbl" x="548" y="1549">yes</text>
+<text class="lbl" x="392" y="1615">no</text><text class="lbl" x="600" y="541">new tool, same record</text>
+
+<g class="ph1">
+<g class="sn">
+  <rect class="node" x="220" y="44" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="72" r="12"/><text class="badge-t" x="244" y="76" text-anchor="middle">1</text>
+  <text class="t" x="264" y="67">Copy an example persona file</text>
+  <text class="s" x="264" y="85">examples/*.json → my-blueprint.json</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="132" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="160" r="12"/><text class="badge-t" x="244" y="164" text-anchor="middle">2</text>
+  <text class="t" x="264" y="155">Replace it with your own entries</text>
+  <text class="s" x="264" y="173">six required sections; five honest entries</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="220" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="248" r="12"/><text class="badge-t" x="244" y="252" text-anchor="middle">3</text>
+  <text class="t" x="264" y="243">Set the rules for any AI</text>
+  <text class="s" x="264" y="261">witness role, write policy, no-go topics</text></g>
+<polygon class="node dec" points="260,346 380,306 500,346 380,386"/>
+  <text class="d" x="380" y="343" text-anchor="middle">Passes the</text><text class="d" x="380" y="358" text-anchor="middle">schema check?</text>
+<rect class="node" x="620" y="318" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="341">Fix what the validator names</text><text class="s" x="634" y="359">the error points at the entry</text>
+<g class="sn">
+  <rect class="node" x="220" y="416" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="444" r="12"/><text class="badge-t" x="244" y="448" text-anchor="middle">4</text>
+  <text class="t" x="264" y="439">Store it where you control it</text>
+  <text class="s" x="264" y="457">local encrypted folder; no server required</text></g>
+</g>
+<g class="ph2">
+<g class="sn">
+  <rect class="node" x="220" y="532" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="560" r="12"/><text class="badge-t" x="244" y="564" text-anchor="middle">5</text>
+  <text class="t" x="264" y="555">Install SKILL.md in the tool</text>
+  <text class="s" x="264" y="573">skill folder, custom instructions, prompt</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="620" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="648" r="12"/><text class="badge-t" x="244" y="652" text-anchor="middle">6</text>
+  <text class="t" x="264" y="643">Add a consent grant for that tool</text>
+  <text class="s" x="264" y="661">audience, purpose, scope, access, expiry</text></g>
+<polygon class="node dec" points="260,746 380,706 500,746 380,786"/>
+  <text class="d" x="380" y="743" text-anchor="middle">Another agent</text><text class="d" x="380" y="758" text-anchor="middle">or model?</text>
+</g>
+<g class="ph3">
+<g class="sn">
+  <rect class="node" x="220" y="844" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="872" r="12"/><text class="badge-t" x="244" y="876" text-anchor="middle">7</text>
+  <text class="t" x="264" y="867">Open a session: hand over the file</text>
+  <text class="s" x="264" y="885">say what you allow; AI reads consent first</text></g>
+<polygon class="node dec" points="260,970 380,930 500,970 380,1010"/>
+  <text class="d" x="380" y="967" text-anchor="middle">Live grant covers</text><text class="d" x="380" y="982" text-anchor="middle">what it needs?</text>
+<rect class="node consent" x="620" y="942" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="965">AI asks; you say yes or no</text><text class="s" x="634" y="983">a no costs you nothing</text>
+<g class="sn">
+  <rect class="node" x="220" y="1040" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1068" r="12"/><text class="badge-t" x="244" y="1072" text-anchor="middle">8</text>
+  <text class="t" x="264" y="1063">AI works inside the grant</text>
+  <text class="s" x="264" y="1081">evidence as fact, inferences as guesses</text></g>
+<polygon class="node dec" points="260,1166 380,1126 500,1166 380,1206"/>
+  <text class="d" x="380" y="1163" text-anchor="middle">AI proposes</text><text class="d" x="380" y="1178" text-anchor="middle">a change?</text>
+<rect class="node consent" x="620" y="1138" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="1161">You approve or reject it</text><text class="s" x="634" y="1179">read_only: you make the edit</text>
+<rect class="node" x="620" y="1226" width="250" height="56" rx="10"/>
+  <text class="t" x="634" y="1249">Record logs the outcome</text><text class="s" x="634" y="1267">approved: revision +1, changelog</text>
+</g>
+<g class="ph4">
+<g class="sn">
+  <rect class="node" x="220" y="1342" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1370" r="12"/><text class="badge-t" x="244" y="1374" text-anchor="middle">9</text>
+  <text class="t" x="264" y="1365">Review on your own cadence</text>
+  <text class="s" x="264" y="1383">retire stale guesses, promote with evidence</text></g>
+<g class="sn">
+  <rect class="node" x="220" y="1430" width="320" height="56" rx="10"/>
+  <circle class="badge" cx="244" cy="1458" r="12"/><text class="badge-t" x="244" y="1462" text-anchor="middle">10</text>
+  <text class="t" x="264" y="1453">Revoke, correct or delete anytime</text>
+  <text class="s" x="264" y="1471">tools stop using revoked data at once</text></g>
+<polygon class="node dec" points="260,1556 380,1516 500,1556 380,1596"/>
+  <text class="d" x="380" y="1553" text-anchor="middle">New or replaced</text><text class="d" x="380" y="1568" text-anchor="middle">model?</text>
+</g>
+<rect class="end" x="220" y="1626" width="320" height="44" rx="22"/>
+<text class="end-t" x="380" y="1653" text-anchor="middle">Carry on. The record stays yours.</text></svg></div>
+    <figcaption>One record feeds every tool. The two amber boxes are consent points: the AI has to stop and wait for your answer there. Dashed lines loop back to an earlier step. The long one on the right is what a model swap costs you, which is steps 5 and 6 again and nothing else.</figcaption>
+  </figure>
+</section>
+
+<section class="sec wrap" id="notes" aria-labelledby="notes-h">
+  <p class="kicker">The details</p>
+  <h2 id="notes-h">Step notes</h2>
+  <p class="sec-lede">Field names, the validation command and a sample consent grant, keyed to the numbers on the chart.</p>
+  <div class="phases">
+
+    <article class="phase reveal" id="phase-1" aria-labelledby="ph1-h">
+      <div class="ph-head">
+        <svg viewBox="0 0 54 54" aria-hidden="true"><g style="--c:var(--p1)"><circle class="ring on" cx="27" cy="27" r="6"/><circle class="ring" cx="27" cy="27" r="12"/><circle class="ring" cx="27" cy="27" r="18"/><circle class="ring" cx="27" cy="27" r="24"/></g></svg>
+        <div><p>Phase 1 · Once</p><h3 id="ph1-h">Build your record</h3></div>
+      </div>
+      <ol class="steps">
+        <li id="s1"><span class="num">1</span><div>
+          <p><strong>Copy an example.</strong> <code>examples/persona-a-maya-okonkwo-reyes.json</code> shows every section in use. <code>persona-b-theo-lindqvist.json</code> is the short, read-only version. Save your copy as <code>my-blueprint.json</code>.</p>
+        </div></li>
+        <li id="s2"><span class="num">2</span><div>
+          <p><strong>Replace the content with your own.</strong> Six sections are required: <code>schema_version</code>, <code>record</code>, <code>owner</code>, <code>consent</code>, <code>capabilities</code>, <code>aspirations</code>. A pseudonym is fine for <code>display_name</code>.</p>
+          <div class="tw" tabindex="0" role="region" aria-label="How to mark an entry"><table>
+            <thead><tr><th scope="col">Mark it</th><th scope="col">When</th><th scope="col">Must include</th></tr></thead>
+            <tbody>
+              <tr><td><code>demonstrated</code></td><td>You can point to it</td><td><code>evidence</code></td></tr>
+              <tr><td><code>inferred</code></td><td>A pattern someone noticed</td><td><code>inference</code> basis, confidence</td></tr>
+              <tr><td><code>self_reported</code></td><td>Your word, no evidence yet</td><td>nothing extra</td></tr>
+              <tr><td><code>commitment</code></td><td>A promise, not a wish</td><td><code>review_date</code></td></tr>
+            </tbody>
+          </table></div>
+        </div></li>
+        <li id="s3"><span class="num">3</span><div>
+          <p><strong>Set the rules for any AI</strong> in <code>collaboration_protocol</code>. <code>ai_role</code> is always <code>witness</code>. Pick a <code>write_policy</code>: <code>ask_every_time</code>, <code>ask_per_session</code> or <code>read_only</code>. List topics in <code>do_not_infer</code>, such as health, finances and beliefs.</p>
+        </div></li>
+        <li id="s-check"><span class="chk" aria-hidden="true"></span><div>
+          <p><strong>Check it against the schema.</strong></p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>pip install jsonschema
+python -c "import json,jsonschema; jsonschema.validate(json.load(open('my-blueprint.json')), json.load(open('schema/blueprint.schema.json')))"</code></pre></div>
+          <p>No output means it passed.</p>
+        </div></li>
+        <li id="s4"><span class="num">4</span><div>
+          <p><strong>Store the canonical copy where you control it:</strong> a local encrypted folder, a personal device, or storage you picked. Note the location in <code>owner.storage_note</code>.</p>
+        </div></li>
+      </ol>
+    </article>
+
+    <article class="phase reveal" id="phase-2" aria-labelledby="ph2-h">
+      <div class="ph-head">
+        <svg viewBox="0 0 54 54" aria-hidden="true"><g style="--c:var(--p2)"><circle class="ring" cx="27" cy="27" r="6"/><circle class="ring on" cx="27" cy="27" r="12"/><circle class="ring" cx="27" cy="27" r="18"/><circle class="ring" cx="27" cy="27" r="24"/></g></svg>
+        <div><p>Phase 2 · For each tool</p><h3 id="ph2-h">Connect agents and models</h3></div>
+      </div>
+      <ol class="steps">
+        <li id="s5"><span class="num">5</span><div>
+          <p><strong>Install <code>SKILL.md</code>.</strong> The file is tool-agnostic. Use whichever slot the tool has.</p>
+          <div class="tw" tabindex="0" role="region" aria-label="Where to put SKILL.md"><table>
+            <thead><tr><th scope="col">Tool has</th><th scope="col">Do this</th></tr></thead>
+            <tbody>
+              <tr><td>Skills</td><td>Drop the file in a skill folder. Its front matter already names it <code>blueprint</code>.</td></tr>
+              <tr><td>Custom instructions</td><td>Paste the body in.</td></tr>
+              <tr><td>System prompt</td><td>Include it in the prompt for that agent.</td></tr>
+              <tr><td>Project files</td><td>Add it as a project file.</td></tr>
+            </tbody>
+          </table></div>
+        </div></li>
+        <li id="s6"><span class="num">6</span><div>
+          <p><strong>Add one grant per tool</strong> under <code>consent.grants</code>. <code>default_scope</code> is fixed at <code>none</code>, so a tool without a grant gets nothing.</p>
+          <div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code>{
+  "id": "grant-003",
+  "audience": "Coding agent sessions I start",
+  "purpose": "Suggest next learning projects",
+  "scope": ["capabilities", "aspirations"],
+  "access": "read_propose",
+  "granted_at": "2026-12-13T09:00:00-05:00",
+  "expires_at": "2027-03-13T09:00:00-05:00"
+}</code></pre></div>
+          <p>Scope can narrow to one entry, such as <code>capabilities:cap-001</code>. Access is <code>read</code>, <code>read_propose</code> or <code>read_write</code>. Add a <code>grant_created</code> line to <code>audit_log</code>.</p>
+        </div></li>
+        <li id="s-repeat"><span class="chk" aria-hidden="true"></span><div>
+          <p><strong>Repeat for the next agent or model.</strong> Same <code>SKILL.md</code>, a new grant with its own audience and purpose.</p>
+        </div></li>
+      </ol>
+    </article>
+
+    <article class="phase reveal" id="phase-3" aria-labelledby="ph3-h">
+      <div class="ph-head">
+        <svg viewBox="0 0 54 54" aria-hidden="true"><g style="--c:var(--p3)"><circle class="ring" cx="27" cy="27" r="6"/><circle class="ring" cx="27" cy="27" r="12"/><circle class="ring on" cx="27" cy="27" r="18"/><circle class="ring" cx="27" cy="27" r="24"/></g></svg>
+        <div><p>Phase 3 · Every session</p><h3 id="ph3-h">Work with the record</h3></div>
+      </div>
+      <ol class="steps">
+        <li id="s7"><span class="num">7</span><div>
+          <p><strong>Hand the AI your file and say what you are allowing.</strong> It should not go looking for the record or rebuild one from other data. Expect an opening like this:</p>
+          <blockquote>I can see you've shared your Blueprint with a read-and-propose grant for writing feedback. I'll only use your capabilities, working style and aspirations, and I won't change anything without asking. Okay to proceed?</blockquote>
+        </div></li>
+        <li id="s-grant"><span class="chk c" aria-hidden="true"></span><div>
+          <p><strong>Grant check.</strong> A grant counts only if it is not revoked, not expired, and its purpose and audience fit this session. If none covers what the AI wants, it says what and why, then asks. Declining changes nothing about how helpful it is.</p>
+        </div></li>
+        <li id="s8"><span class="num">8</span><div>
+          <p><strong>The AI works inside the grant.</strong> Demonstrated entries are spoken of as fact. Inferred ones are offered as possibilities you can correct. It does not score, rank, label or diagnose you.</p>
+        </div></li>
+        <li id="s-change"><span class="chk c" aria-hidden="true"></span><div>
+          <p><strong>Proposed changes.</strong> The AI describes the change in plain language and waits. Approve, and <code>record.revision</code> goes up by one, <code>updated_at</code> changes, and the <code>changelog</code> gets a line. Approve or reject, the <code>audit_log</code> records it. Under <code>read_only</code> it gives you the text and you make the edit.</p>
+        </div></li>
+      </ol>
+    </article>
+
+    <article class="phase reveal" id="phase-4" aria-labelledby="ph4-h">
+      <div class="ph-head">
+        <svg viewBox="0 0 54 54" aria-hidden="true"><g style="--c:var(--p4)"><circle class="ring" cx="27" cy="27" r="6"/><circle class="ring" cx="27" cy="27" r="12"/><circle class="ring" cx="27" cy="27" r="18"/><circle class="ring on" cx="27" cy="27" r="24"/></g></svg>
+        <div><p>Phase 4 · Over time</p><h3 id="ph4-h">Keep it current</h3></div>
+      </div>
+      <ol class="steps">
+        <li id="s9"><span class="num">9</span><div>
+          <p><strong>Review on your cadence.</strong> Set <code>review.cadence</code> and <code>next_review</code>. Ask which inferred entries still feel true and retire the rest. Promote an entry to demonstrated only with evidence. Check which aspirations became commitments or got dropped.</p>
+        </div></li>
+        <li id="s10"><span class="num">10</span><div>
+          <p><strong>Revoke, correct or delete at any time.</strong> Set <code>revoked_at</code> on a grant and compliant tools stop using that data on the spot. The <code>audit_log</code> is append-only: add entries, never edit old ones.</p>
+        </div></li>
+        <li id="s-swap"><span class="chk" aria-hidden="true"></span><div>
+          <p><strong>New or replaced model.</strong> Go back to steps <a href="#s5">5</a> and <a href="#s6">6</a>: install <code>SKILL.md</code>, write a grant, revoke the old tool's grant if it is retired. The record itself does not change.</p>
+        </div></li>
+      </ol>
+    </article>
+
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="tag">Models are replaceable. Context is sovereign.</p>
+    <p>Draft template, not released. A Blueprint is not a validated psychological assessment and is not a hiring, admissions, lending or insurance tool. Consent here is a rule of use that cooperating software follows. It is not a technical guarantee, and a shared record can still be copied.</p>
+    <p>The nested rings and holographic glow on this page are metaphor, not science: each fragment of a life carries a blurrier picture of the whole, and every person sits inside layers of context.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add("js");
+  var btn = document.getElementById("theme");
+  btn.addEventListener("click", function () {
+    var light = root.getAttribute("data-theme") !== "light";
+    root.setAttribute("data-theme", light ? "light" : "dark");
+    btn.setAttribute("aria-pressed", light ? "true" : "false");
+    btn.textContent = light ? "Dark theme" : "Light theme";
+  });
+  var els = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  } else { els.forEach(function (el) { el.classList.add("in"); }); }
+  document.querySelectorAll(".copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var txt = b.parentNode.querySelector("pre").innerText;
+      var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1600); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(done, function () {}); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

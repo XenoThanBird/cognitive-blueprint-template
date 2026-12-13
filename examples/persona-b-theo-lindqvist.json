@@ -1,0 +1,67 @@
+{
+  "schema_version": "0.1.0",
+  "record": {
+    "id": "fictional-persona-b",
+    "revision": 1,
+    "created_at": "2026-08-15T14:00:00-04:00",
+    "updated_at": "2026-08-15T14:00:00-04:00"
+  },
+  "owner": {
+    "display_name": "Theo Lindqvist (FICTIONAL)",
+    "storage_note": "Exported copy kept on an encrypted USB drive; no cloud copy."
+  },
+  "consent": {
+    "default_scope": "none",
+    "grants": [
+      {
+        "id": "grant-001",
+        "audience": "A single coding-mentor AI session",
+        "purpose": "Suggest next learning projects",
+        "scope": ["capabilities", "aspirations"],
+        "access": "read",
+        "granted_at": "2026-08-15T14:05:00-04:00",
+        "expires_at": "2026-11-15T14:05:00-05:00"
+      }
+    ]
+  },
+  "identity_context": {
+    "roles": ["career changer", "self-taught programmer", "weekend woodworker"],
+    "mission": "Build useful tools for small workshops.",
+    "constraints": ["Learns best by building, not by watching"]
+  },
+  "capabilities": [
+    {
+      "id": "cap-001",
+      "name": "Writing small command-line utilities",
+      "domain": "software",
+      "status": "demonstrated",
+      "level": "developing",
+      "evidence": [
+        { "description": "Built and has been using a tool that renames and sorts shop photos", "date": "2026-06-20", "ref": "photo-sorter repository" }
+      ],
+      "provenance": { "source_type": "artifact", "source_ref": "photo-sorter repository", "recorded_at": "2026-08-15T14:10:00-04:00", "recorded_by": "owner", "approved_by_owner": true }
+    },
+    {
+      "id": "cap-002",
+      "name": "Estimating material needs for building projects",
+      "domain": "craft",
+      "status": "self_reported",
+      "provenance": { "source_type": "self_report", "recorded_at": "2026-08-15T14:12:00-04:00", "recorded_by": "owner", "approved_by_owner": true }
+    }
+  ],
+  "aspirations": [
+    {
+      "id": "asp-001",
+      "statement": "Build a simple inventory tracker for a woodshop.",
+      "kind": "aspiration",
+      "horizon": "this_year",
+      "status": "active",
+      "provenance": { "source_type": "self_report", "recorded_at": "2026-08-15T14:15:00-04:00", "recorded_by": "owner", "approved_by_owner": true }
+    }
+  ],
+  "collaboration_protocol": {
+    "ai_role": "witness",
+    "write_policy": "read_only",
+    "do_not_infer": ["health", "finances", "relationships"]
+  }
+}
